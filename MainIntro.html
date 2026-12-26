@@ -1,0 +1,1287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>BlockLab | Never There Studios</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: #87ceeb;
+    touch-action: none;
+}
+
+canvas {
+    display: block;
+    touch-action: none;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    color: white;
+    font-weight: bold;
+    font-size: 14px;
+    border-radius: 9px;
+    padding: 12px;
+}
+
+#ui {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+
+#leftPanel {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    width: 245px;
+    padding: 18px;
+    background: #172331ee;
+    border: 1px solid #ffffff35;
+    color: white;
+    border-radius: 12px;
+    pointer-events: auto;
+    box-shadow: 0 5px 20px #0005;
+}
+
+#leftPanel h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 2px;
+}
+
+#studio {
+    color: #9bd4ff;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 5px;
+    letter-spacing: 1px;
+}
+
+#creator {
+    color: #ffffffa8;
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+#leftPanel p {
+    color: #d5e0e9;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#play {
+    background: #39a852;
+    width: 100%;
+    margin-top: 8px;
+}
+
+#reset {
+    background: #d44b4b;
+    width: 100%;
+    margin-top: 8px;
+}
+
+#status {
+    color: #b9d5e9;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+#crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 25px;
+    text-shadow: 1px 1px 4px black;
+    display: none;
+}
+
+#topBar {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #172331bb;
+    color: white;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+#pauseButton {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 48px;
+    height: 43px;
+    background: #172331dd;
+    pointer-events: auto;
+    display: none;
+}
+
+#hotbar {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    pointer-events: auto;
+}
+
+.slot {
+    width: 62px;
+    height: 62px;
+    border: 3px solid #ffffff80;
+    border-radius: 9px;
+    background: #172331dd;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.slot.selected {
+    border-color: yellow;
+    transform: translateY(-5px);
+}
+
+.swatch {
+    width: 25px;
+    height: 25px;
+    margin-bottom: 4px;
+    border: 1px solid white;
+}
+
+/* MOBILE CONTROLS */
+
+#mobileControls {
+    display: none;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+#lookArea {
+    position: absolute;
+    right: 0;
+    top: 15%;
+    width: 55%;
+    height: 65%;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+#joystick {
+    position: absolute;
+    left: 25px;
+    bottom: 105px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #17233177;
+    border: 2px solid #ffffff99;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+#joystickKnob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 48px;
+    height: 48px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #ffffffbb;
+    border: 2px solid white;
+}
+
+#actionButtons {
+    position: absolute;
+    right: 18px;
+    bottom: 105px;
+    display: grid;
+    grid-template-columns: repeat(2, 65px);
+    gap: 10px;
+    pointer-events: auto;
+}
+
+.actionButton {
+    width: 65px;
+    height: 58px;
+    padding: 5px;
+    background: #172331dd;
+    border: 1px solid #ffffff88;
+    font-size: 12px;
+    touch-action: none;
+}
+
+#placeButton { background: #278bba; }
+#deleteButton { background: #b34c4c; }
+#jumpButton {
+    background: #398c55;
+    grid-column: span 2;
+    width: 100%;
+}
+
+@media (pointer: coarse) {
+    #mobileControls.active {
+        display: block;
+    }
+
+    #pauseButton {
+        display: block;
+    }
+
+    #topBar {
+        left: 50%;
+        font-size: 10px;
+    }
+
+    #hotbar {
+        bottom: 12px;
+        gap: 5px;
+    }
+
+    .slot {
+        width: 52px;
+        height: 54px;
+        font-size: 10px;
+    }
+
+    .swatch {
+        width: 20px;
+        height: 20px;
+    }
+
+    #leftPanel {
+        width: min(245px, calc(100vw - 30px));
+    }
+}
+
+@media (max-height: 500px) {
+    #joystick {
+        width: 95px;
+        height: 95px;
+        bottom: 75px;
+    }
+
+    #joystickKnob {
+        width: 40px;
+        height: 40px;
+    }
+
+    #actionButtons {
+        bottom: 75px;
+    }
+
+    #hotbar {
+        bottom: 8px;
+    }
+
+    .slot {
+        height: 47px;
+    }
+}
+</style>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+    }
+}
+</script>
+</head>
+
+<body>
+
+<div id="ui">
+
+    <div id="leftPanel">
+        <h1>BLOCKLAB</h1>
+        <div id="studio">NEVER THERE STUDIOS</div>
+        <div id="creator">Created by Mantra</div>
+
+        <p>
+            Welcome to your sandbox!<br>
+            Build whatever you imagine.
+        </p>
+
+        <button id="play">PLAY</button>
+        <button id="reset">RESET ALL BLOCKS</button>
+
+        <p>
+            <b>PC CONTROLS</b><br>
+            WASD - Move<br>
+            Mouse - Look<br>
+            SPACE - Jump<br>
+            SHIFT - Sprint<br>
+            LEFT CLICK - Place<br>
+            RIGHT CLICK - Delete<br>
+            1–5 - Select block<br>
+            ESC - Pause
+        </p>
+
+        <div id="status">Status: Ready</div>
+    </div>
+
+    <div id="topBar">BLOCKLAB</div>
+    <div id="crosshair">+</div>
+
+    <button id="pauseButton">Ⅱ</button>
+
+    <div id="hotbar">
+        <div class="slot selected" data-block="0">
+            <div class="swatch" style="background:#55a83b"></div>
+            1 Grass
+        </div>
+        <div class="slot" data-block="1">
+            <div class="swatch" style="background:#986037"></div>
+            2 Dirt
+        </div>
+        <div class="slot" data-block="2">
+            <div class="swatch" style="background:#888888"></div>
+            3 Stone
+        </div>
+        <div class="slot" data-block="3">
+            <div class="swatch" style="background:#9b6335"></div>
+            4 Wood
+        </div>
+        <div class="slot" data-block="4">
+            <div class="swatch" style="background:#e4ce78"></div>
+            5 Sand
+        </div>
+    </div>
+
+    <div id="mobileControls">
+
+        <div id="lookArea"></div>
+
+        <div id="joystick">
+            <div id="joystickKnob"></div>
+        </div>
+
+        <div id="actionButtons">
+            <button class="actionButton" id="placeButton">PLACE</button>
+            <button class="actionButton" id="deleteButton">DELETE</button>
+            <button class="actionButton" id="jumpButton">JUMP</button>
+        </div>
+
+    </div>
+
+</div>
+
+<script type="module">
+import * as THREE from "three";
+
+/* =========================================
+   DEVICE DETECTION
+========================================= */
+
+const isTouchDevice =
+    window.matchMedia("(pointer: coarse)").matches ||
+    navigator.maxTouchPoints > 0;
+
+const mobileControls = document.getElementById("mobileControls");
+
+if (isTouchDevice) {
+    mobileControls.classList.add("active");
+}
+
+/* =========================================
+   SCENE
+========================================= */
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb, 55, 145);
+
+const camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    300
+);
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+document.body.appendChild(renderer.domElement);
+
+/* =========================================
+   LIGHTING
+========================================= */
+
+scene.add(
+    new THREE.HemisphereLight(0xffffff, 0x65764c, 2)
+);
+
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(-35, 65, 35);
+sun.castShadow = true;
+
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -65;
+sun.shadow.camera.right = 65;
+sun.shadow.camera.top = 65;
+sun.shadow.camera.bottom = -65;
+
+scene.add(sun);
+
+/* =========================================
+   MATERIALS
+========================================= */
+
+const blockColors = [
+    0x55a83b,
+    0x986037,
+    0x888888,
+    0x9b6335,
+    0xe4ce78
+];
+
+const blockNames = [
+    "Grass",
+    "Dirt",
+    "Stone",
+    "Wood",
+    "Sand"
+];
+
+const materials = blockColors.map(color =>
+    new THREE.MeshStandardMaterial({
+        color,
+        roughness: 1
+    })
+);
+
+const blockGeometry = new THREE.BoxGeometry(1, 1, 1);
+
+/* =========================================
+   PLATFORM
+========================================= */
+
+const platformGeometry = new THREE.BoxGeometry(100, 1, 100);
+
+const platformMaterial = new THREE.MeshStandardMaterial({
+    color: 0x55a83b,
+    roughness: 1
+});
+
+const platform = new THREE.Mesh(
+    platformGeometry,
+    platformMaterial
+);
+
+platform.position.set(0, -0.5, 0);
+platform.receiveShadow = true;
+platform.userData.isGround = true;
+
+scene.add(platform);
+
+/* =========================================
+   BLOCK STORAGE
+========================================= */
+
+const blocks = new Map();
+
+function blockKey(x, y, z) {
+    return `${x},${y},${z}`;
+}
+
+function createBlock(x, y, z, type) {
+
+    const key = blockKey(x, y, z);
+
+    if (blocks.has(key)) return;
+
+    const mesh = new THREE.Mesh(
+        blockGeometry,
+        materials[type]
+    );
+
+    mesh.position.set(x, y + 0.5, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    mesh.userData = {
+        x, y, z, type,
+        isBlock: true
+    };
+
+    scene.add(mesh);
+    blocks.set(key, mesh);
+}
+
+function removeBlock(key) {
+    const mesh = blocks.get(key);
+
+    if (!mesh) return;
+
+    scene.remove(mesh);
+    blocks.delete(key);
+}
+
+function resetBlocks() {
+    for (const [key, mesh] of blocks) {
+        scene.remove(mesh);
+    }
+
+    blocks.clear();
+}
+
+/* =========================================
+   PLAYER
+========================================= */
+
+camera.position.set(0, 1.7, 0);
+
+let yaw = 0;
+let pitch = 0;
+
+const PLAYER_HEIGHT = 1.7;
+const PLAYER_RADIUS = 0.3;
+
+let verticalVelocity = 0;
+let grounded = true;
+
+const GRAVITY = 22;
+const JUMP_POWER = 8;
+
+let selectedBlock = 0;
+let locked = false;
+let playing = false;
+
+const keys = {};
+
+const joystick = {
+    x: 0,
+    y: 0
+};
+
+let jumpRequested = false;
+
+/* =========================================
+   CAMERA ROTATION
+========================================= */
+
+function rotateCamera(dx, dy) {
+    yaw -= dx * 0.002;
+    pitch -= dy * 0.002;
+
+    pitch = Math.max(
+        -Math.PI / 2 + 0.05,
+        Math.min(Math.PI / 2 - 0.05, pitch)
+    );
+
+    camera.rotation.order = "YXZ";
+    camera.rotation.y = yaw;
+    camera.rotation.x = pitch;
+}
+
+/* =========================================
+   COLLISION
+========================================= */
+
+function collidesWithBlock(x, y, z) {
+
+    const playerBottom = y - PLAYER_HEIGHT;
+    const playerTop = y;
+
+    for (const mesh of blocks.values()) {
+
+        const bx = mesh.userData.x;
+        const by = mesh.userData.y;
+        const bz = mesh.userData.z;
+
+        const overlapsX =
+            x + PLAYER_RADIUS > bx - 0.5 &&
+            x - PLAYER_RADIUS < bx + 0.5;
+
+        const overlapsZ =
+            z + PLAYER_RADIUS > bz - 0.5 &&
+            z - PLAYER_RADIUS < bz + 0.5;
+
+        const overlapsY =
+            playerTop > by &&
+            playerBottom < by + 1;
+
+        if (overlapsX && overlapsY && overlapsZ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+function moveHorizontal(dx, dz) {
+
+    const nextX = camera.position.x + dx;
+
+    if (
+        Math.abs(nextX) < 49.7 &&
+        !collidesWithBlock(
+            nextX,
+            camera.position.y,
+            camera.position.z
+        )
+    ) {
+        camera.position.x = nextX;
+    }
+
+    const nextZ = camera.position.z + dz;
+
+    if (
+        Math.abs(nextZ) < 49.7 &&
+        !collidesWithBlock(
+            camera.position.x,
+            camera.position.y,
+            nextZ
+        )
+    ) {
+        camera.position.z = nextZ;
+    }
+}
+
+function moveVertical(dt) {
+
+    const oldY = camera.position.y;
+
+    verticalVelocity -= GRAVITY * dt;
+
+    let newY = oldY + verticalVelocity * dt;
+
+    // Platform ground
+    if (newY <= PLAYER_HEIGHT) {
+        newY = PLAYER_HEIGHT;
+        verticalVelocity = 0;
+        grounded = true;
+    } else {
+        grounded = false;
+    }
+
+    // Block collision
+    for (const mesh of blocks.values()) {
+
+        const bx = mesh.userData.x;
+        const by = mesh.userData.y;
+        const bz = mesh.userData.z;
+
+        const overlapsX =
+            camera.position.x + PLAYER_RADIUS > bx - 0.5 &&
+            camera.position.x - PLAYER_RADIUS < bx + 0.5;
+
+        const overlapsZ =
+            camera.position.z + PLAYER_RADIUS > bz - 0.5 &&
+            camera.position.z - PLAYER_RADIUS < bz + 0.5;
+
+        if (!overlapsX || !overlapsZ) continue;
+
+        const blockTop = by + 1;
+        const blockBottom = by;
+
+        const oldBottom = oldY - PLAYER_HEIGHT;
+        const newBottom = newY - PLAYER_HEIGHT;
+
+        // Landing on top
+        if (
+            verticalVelocity <= 0 &&
+            oldBottom >= blockTop - 0.05 &&
+            newBottom <= blockTop
+        ) {
+            newY = blockTop + PLAYER_HEIGHT;
+            verticalVelocity = 0;
+            grounded = true;
+        }
+
+        // Hitting underside
+        const oldTop = oldY;
+
+        if (
+            verticalVelocity > 0 &&
+            oldTop <= blockBottom + 0.05 &&
+            newY >= blockBottom
+        ) {
+            newY = blockBottom;
+            verticalVelocity = 0;
+        }
+    }
+
+    camera.position.y = newY;
+}
+
+/* =========================================
+   MOVEMENT
+========================================= */
+
+const direction = new THREE.Vector3();
+
+function updateMovement(dt) {
+
+    if (!playing) return;
+
+    let forward = 0;
+    let sideways = 0;
+
+    if (keys["KeyW"]) forward += 1;
+    if (keys["KeyS"]) forward -= 1;
+    if (keys["KeyD"]) sideways += 1;
+    if (keys["KeyA"]) sideways -= 1;
+
+    forward += -joystick.y;
+    sideways += joystick.x;
+
+    const length = Math.hypot(forward, sideways);
+
+    if (length > 1) {
+        forward /= length;
+        sideways /= length;
+    }
+
+    const speed =
+        keys["ShiftLeft"] || keys["ShiftRight"]
+            ? 9
+            : 5.5;
+
+    const moveX =
+        (-Math.sin(yaw) * forward +
+        Math.cos(yaw) * sideways) * speed * dt;
+
+    const moveZ =
+        (-Math.cos(yaw) * forward -
+        Math.sin(yaw) * sideways) * speed * dt;
+
+    moveHorizontal(moveX, moveZ);
+
+    if (jumpRequested && grounded) {
+        verticalVelocity = JUMP_POWER;
+        grounded = false;
+    }
+
+    jumpRequested = false;
+
+    moveVertical(dt);
+
+    // Keep player within the platform.
+    camera.position.x = THREE.MathUtils.clamp(
+        camera.position.x, -49.5, 49.5
+    );
+
+    camera.position.z = THREE.MathUtils.clamp(
+        camera.position.z, -49.5, 49.5
+    );
+}
+
+/* =========================================
+   RAYCASTING
+========================================= */
+
+const raycaster = new THREE.Raycaster();
+const screenCenter = new THREE.Vector2(0, 0);
+
+function getTarget() {
+
+    raycaster.setFromCamera(screenCenter, camera);
+
+    const objects = [
+        platform,
+        ...blocks.values()
+    ];
+
+    const hits = raycaster.intersectObjects(objects, false);
+
+    if (!hits.length) return null;
+
+    return hits[0];
+}
+
+/* =========================================
+   PLACE BLOCK
+========================================= */
+
+function placeBlock() {
+
+    if (!playing) return;
+
+    const hit = getTarget();
+
+    if (!hit) return;
+
+    const object = hit.object;
+
+    const normal = hit.face.normal.clone();
+    normal.transformDirection(object.matrixWorld);
+
+    let x, y, z;
+
+    if (object.userData.isGround) {
+        x = Math.round(hit.point.x);
+        y = 0;
+        z = Math.round(hit.point.z);
+    } else {
+        x = object.userData.x + Math.round(normal.x);
+        y = object.userData.y + Math.round(normal.y);
+        z = object.userData.z + Math.round(normal.z);
+    }
+
+    if (y < 0) return;
+
+    if (
+        x < -49 || x > 49 ||
+        z < -49 || z > 49
+    ) return;
+
+    const key = blockKey(x, y, z);
+
+    if (blocks.has(key)) return;
+
+    // Don't place a block inside the player.
+    const playerBottom =
+        camera.position.y - PLAYER_HEIGHT;
+
+    const playerTop = camera.position.y;
+
+    const overlapsPlayer =
+        camera.position.x + PLAYER_RADIUS > x - 0.5 &&
+        camera.position.x - PLAYER_RADIUS < x + 0.5 &&
+        camera.position.z + PLAYER_RADIUS > z - 0.5 &&
+        camera.position.z - PLAYER_RADIUS < z + 0.5 &&
+        playerTop > y &&
+        playerBottom < y + 1;
+
+    if (overlapsPlayer) return;
+
+    createBlock(x, y, z, selectedBlock);
+}
+
+/* =========================================
+   DELETE BLOCK
+========================================= */
+
+function deleteTargetBlock() {
+
+    if (!playing) return;
+
+    const hit = getTarget();
+
+    if (!hit) return;
+
+    const object = hit.object;
+
+    if (!object.userData.isBlock) return;
+
+    removeBlock(
+        blockKey(
+            object.userData.x,
+            object.userData.y,
+            object.userData.z
+        )
+    );
+}
+
+/* =========================================
+   BLOCK SELECTION
+========================================= */
+
+function selectBlock(index) {
+
+    if (index < 0 || index >= blockNames.length) return;
+
+    selectedBlock = index;
+
+    document.querySelectorAll(".slot").forEach(slot => {
+        slot.classList.toggle(
+            "selected",
+            Number(slot.dataset.block) === index
+        );
+    });
+
+    updateStatus();
+}
+
+document.querySelectorAll(".slot").forEach(slot => {
+    slot.addEventListener("click", () => {
+        selectBlock(Number(slot.dataset.block));
+    });
+});
+
+/* =========================================
+   KEYBOARD
+========================================= */
+
+window.addEventListener("keydown", event => {
+
+    keys[event.code] = true;
+
+    if (event.code.startsWith("Digit")) {
+        const number = Number(event.code.replace("Digit", ""));
+        if (number >= 1 && number <= 5) {
+            selectBlock(number - 1);
+        }
+    }
+
+    if (event.code === "Space") {
+        event.preventDefault();
+        jumpRequested = true;
+    }
+});
+
+window.addEventListener("keyup", event => {
+    keys[event.code] = false;
+});
+
+/* =========================================
+   MOUSE
+========================================= */
+
+renderer.domElement.addEventListener("click", () => {
+
+    if (!isTouchDevice && playing && !locked) {
+        renderer.domElement.requestPointerLock();
+    }
+
+});
+
+document.addEventListener("pointerlockchange", () => {
+
+    locked =
+        document.pointerLockElement === renderer.domElement;
+
+    if (!isTouchDevice) {
+        document.getElementById("leftPanel").style.display =
+            locked ? "none" : "block";
+
+        document.getElementById("crosshair").style.display =
+            locked ? "block" : "none";
+
+        if (!locked && playing) {
+            pauseGame();
+        }
+    }
+
+});
+
+document.addEventListener("mousemove", event => {
+
+    if (!locked || isTouchDevice) return;
+
+    rotateCamera(event.movementX, event.movementY);
+
+});
+
+renderer.domElement.addEventListener("mousedown", event => {
+
+    if (!playing || isTouchDevice) return;
+
+    if (event.button === 0) placeBlock();
+    if (event.button === 2) deleteTargetBlock();
+
+});
+
+renderer.domElement.addEventListener("contextmenu", event => {
+    event.preventDefault();
+});
+
+/* =========================================
+   TOUCH LOOK
+========================================= */
+
+const lookArea = document.getElementById("lookArea");
+
+let lookPointer = null;
+let lastLookX = 0;
+let lastLookY = 0;
+
+lookArea.addEventListener("pointerdown", event => {
+
+    if (!playing) return;
+
+    lookPointer = event.pointerId;
+    lastLookX = event.clientX;
+    lastLookY = event.clientY;
+
+    lookArea.setPointerCapture(event.pointerId);
+
+});
+
+lookArea.addEventListener("pointermove", event => {
+
+    if (event.pointerId !== lookPointer) return;
+
+    const dx = event.clientX - lastLookX;
+    const dy = event.clientY - lastLookY;
+
+    rotateCamera(dx, dy);
+
+    lastLookX = event.clientX;
+    lastLookY = event.clientY;
+
+});
+
+function endLook(event) {
+    if (event.pointerId === lookPointer) {
+        lookPointer = null;
+    }
+}
+
+lookArea.addEventListener("pointerup", endLook);
+lookArea.addEventListener("pointercancel", endLook);
+
+/* =========================================
+   VIRTUAL JOYSTICK
+========================================= */
+
+const joystickElement = document.getElementById("joystick");
+const joystickKnob = document.getElementById("joystickKnob");
+
+let joystickPointer = null;
+
+joystickElement.addEventListener("pointerdown", event => {
+
+    if (!playing) return;
+
+    joystickPointer = event.pointerId;
+    joystickElement.setPointerCapture(event.pointerId);
+
+    updateJoystick(event);
+
+});
+
+joystickElement.addEventListener("pointermove", event => {
+
+    if (event.pointerId !== joystickPointer) return;
+
+    updateJoystick(event);
+
+});
+
+function updateJoystick(event) {
+
+    const rect = joystickElement.getBoundingClientRect();
+
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    let dx = event.clientX - centerX;
+    let dy = event.clientY - centerY;
+
+    const maxDistance = rect.width * 0.32;
+
+    const distance = Math.hypot(dx, dy);
+
+    if (distance > maxDistance) {
+        dx = dx / distance * maxDistance;
+        dy = dy / distance * maxDistance;
+    }
+
+    joystick.x = dx / maxDistance;
+    joystick.y = dy / maxDistance;
+
+    joystickKnob.style.left =
+        `calc(50% + ${dx}px)`;
+
+    joystickKnob.style.top =
+        `calc(50% + ${dy}px)`;
+}
+
+function stopJoystick(event) {
+
+    if (event.pointerId !== joystickPointer) return;
+
+    joystickPointer = null;
+    joystick.x = 0;
+    joystick.y = 0;
+
+    joystickKnob.style.left = "50%";
+    joystickKnob.style.top = "50%";
+}
+
+joystickElement.addEventListener("pointerup", stopJoystick);
+joystickElement.addEventListener("pointercancel", stopJoystick);
+
+/* =========================================
+   TOUCH ACTION BUTTONS
+========================================= */
+
+function addActionButton(id, action) {
+
+    const button = document.getElementById(id);
+
+    button.addEventListener("pointerdown", event => {
+        event.preventDefault();
+
+        if (!playing) return;
+
+        action();
+    });
+
+}
+
+addActionButton("placeButton", placeBlock);
+addActionButton("deleteButton", deleteTargetBlock);
+
+document.getElementById("jumpButton")
+    .addEventListener("pointerdown", event => {
+
+        event.preventDefault();
+
+        if (playing) {
+            jumpRequested = true;
+        }
+
+    });
+
+/* =========================================
+   GAME MENU
+========================================= */
+
+function updateStatus() {
+
+    document.getElementById("status").textContent =
+        `Selected: ${blockNames[selectedBlock]} | Blocks: ${blocks.size}`;
+}
+
+function startGame() {
+
+    playing = true;
+
+    document.getElementById("leftPanel").style.display = "none";
+
+    document.getElementById("crosshair").style.display =
+        isTouchDevice ? "none" : "block";
+
+    document.getElementById("topBar").textContent =
+        "BLOCKLAB | BUILD SOMETHING";
+
+    if (!isTouchDevice) {
+        renderer.domElement.requestPointerLock();
+    }
+
+    updateStatus();
+}
+
+function pauseGame() {
+
+    playing = false;
+
+    document.getElementById("leftPanel").style.display = "block";
+
+    document.getElementById("crosshair").style.display = "none";
+
+    document.getElementById("topBar").textContent = "BLOCKLAB";
+
+    joystick.x = 0;
+    joystick.y = 0;
+    jumpRequested = false;
+
+    joystickKnob.style.left = "50%";
+    joystickKnob.style.top = "50%";
+
+    if (document.pointerLockElement) {
+        document.exitPointerLock();
+    }
+
+    document.getElementById("play").textContent = "RESUME";
+
+    updateStatus();
+}
+
+document.getElementById("play").addEventListener("click", () => {
+    startGame();
+});
+
+document.getElementById("pauseButton").addEventListener("click", () => {
+    if (playing) pauseGame();
+    else startGame();
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+
+    resetBlocks();
+    updateStatus();
+
+});
+
+/* =========================================
+   ESCAPE KEY
+========================================= */
+
+document.addEventListener("keydown", event => {
+
+    if (event.code === "Escape" && playing) {
+        pauseGame();
+    }
+
+});
+
+/* =========================================
+   RESIZE
+========================================= */
+
+window.addEventListener("resize", () => {
+
+    camera.aspect =
+        window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+});
+
+/* =========================================
+   GAME LOOP
+========================================= */
+
+const clock = new THREE.Clock();
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    const dt = Math.min(clock.getDelta(), 0.05);
+
+    updateMovement(dt);
+
+    renderer.render(scene, camera);
+
+}
+
+animate();
+
+updateStatus();
+
+</script>
+
+</body>
+</html>
